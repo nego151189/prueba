@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Captura de cámara</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      margin: 20px;
+    }
+    video, canvas {
+      max-width: 100%;
+      height: auto;
+      margin: 10px 0;
+    }
+  </style>
+</head>
+<body>
+  <h1>Captura automática con cámara</h1>
+  <video id="video" autoplay muted playsinline></video>
+  <canvas id="canvas" style="display:none;"></canvas>
+  <p id="mensaje">Solicitando acceso a la cámara...</p>
+  <script>
+    const video = document.getElementById('video');
+    const canvas = document.getElementById('canvas');
+    const mensaje = document.getElementById('mensaje');
+
+    async function iniciarCamara() {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+        video.srcObject = stream;
+        mensaje.textContent = "Cámara activada. Tomando captura...";
+        
+        // Esperar un segundo para asegurarse de que hay imagen
+        setTimeout(() => {
+          capturarImagen();
+        }, 1000);
+
+      } catch (err) {
+        console.error("Error al acceder a la cámara:", err);
+        mensaje.textContent = "No se pudo acceder a la cámara. Verifica los permisos.";
+      }
+    }
+
+    function capturarImagen() {
+      const contexto = canvas.getContext('2d');
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+
+      // Dibujar el video en el canvas
+      contexto.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+      // Añadir la fecha y hora actual
+      const ahora = new Date();
+      const fechaHora = ahora.toLocaleString();
+      contexto.font = "24px Arial";
+      contexto.fillStyle = "red";
+      contexto.fillText(fechaHora, 20, canvas.height - 30);
+
+      // Mostrar el canvas con la imagen
+      canvas.style.display = 'block';
+      video.style.display = 'none';
+      mensaje.textContent = "Captura realizada.";
+
+      // Detener la cámara
+      const tracks = video.srcObject.getTracks();
+      tracks.forEach(track => track.stop());
+    }
+
+    iniciarCamara();
+  </script>
+</body>
+</html>
